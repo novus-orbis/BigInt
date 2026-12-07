@@ -17,12 +17,14 @@ target_include_directories(BigInt
         ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
-enable_testing()
+include(CTest)
 
-add_executable(BigIntTests
-    tests/tests.cpp
-)
+if (BUILD_TESTING)
+    add_executable(BigIntTests
+        tests/tests.cpp
+    )
 
-target_link_libraries(BigIntTests PRIVATE BigInt)
+    target_link_libraries(BigIntTests PRIVATE BigInt)
 
-add_test(NAME BigIntTests COMMAND BigIntTests)
+    add_test(NAME BigIntTests COMMAND BigIntTests)
+endif()
