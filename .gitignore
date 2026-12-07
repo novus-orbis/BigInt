@@ -1,6 +1,2 @@
-# Visual Studio Code
 .vscode/
 build/
-
-# Built Visual Studio Code Extensions
-*.vsix
