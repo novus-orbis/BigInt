@@ -1,13 +1,14 @@
 # BigInt
-This library is an implementation of arbitrary size integers. Values are represented in base 2^32 and all operators for integers are overloaded for the BigInt class. The class also supports conversion to and from strings for the bases 2 to 36.
+This library provides a class called BigInt. It is an implementation of arbitrary sized integers. The values represented by this class can be large as you want (or at least as large as your computer's memory allows). Please note that this library is mostly for demonstration; e.g. the implementation multiplication and division are naive since they are simple grade school algorithms.
 
-# Constructors
-| Signature | Description |
-| :--- | :--- |
-| BigInt() | Default constructor, constructs a BigInt with a value of zero |
-| template<std::integral Integer> BigInt(Integer value) | Constructs a BigInt from an integer value, with handling for the case of min signed integer values |
-| template<std::floating_point Float> explicit BigInt(Float value) | Constructs a BigInt from a floating point number |
-| explicit BigInt(std::string_view string, int base = 10) | Constructs a BigInt from a string like type, supports bases 2 to 36 |
+# Features
+- Theoretically unbounded integer arithmetic
+- Conversion of BigInts to and from primitive integers
+- Conversion of BigInts to and from floating point numbers
+- Conversion of BigInts to and from strings for bases 2 to 36
+- All arithmetic operators for integers are overloaded
+- All bitwise operators are overloaded and are performed as if BigInt was in two's complement
+- All comparison operators are overloaded
 
 # Example Code
 ```cpp
@@ -38,4 +39,17 @@ int main() {
     
     return 0;
 }
+```
+
+### Expected Output
+```
+0
+123567101113141517192122232629303133343537383941424346475153
+deadbeef
+deadbeef
+54353249062348641253247659012343253
+2273407813604622402597451
+1432042149235532516768443674761428899256
+340282366920938463463374607431768211455
+11111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000
 ```
