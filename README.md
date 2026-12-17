@@ -9,7 +9,7 @@ This library is an implementation of arbitrary size integers. Values are represe
 | template<std::floating_point Float> explicit BigInt(Float value) | Constructs a BigInt from a floating point number |
 | explicit BigInt(std::string_view string, int base = 10) | Constructs a BigInt from a string like type, supports bases 2 to 36 |
 
-# Code Examples
+# Example Code
 ```cpp
 #include <bigint.hpp>
 #include <iostream>
