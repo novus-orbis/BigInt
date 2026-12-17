@@ -21,8 +21,8 @@ int main() {
     auto large1 = BigInt("32145139785786768905325213526678570126526358124");
     std::cout << large1 << '\n';
 
-    std::cout << BigInt("0xdeadbeef", 0) << '\n';
-    std::cout << BigInt("deadbeef", 16) << '\n';
+    std::cout << BigInt("0xdeadbeef", 0).to_string(16) << '\n';
+    std::cout << BigInt("deadbeef", 16).to_string(16) << '\n';
 
     auto large2 = BigInt("1BDI5DC5DC3CBHF46H5606H20I3G", 19) << '\n';
 
