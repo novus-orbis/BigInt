@@ -19,17 +19,23 @@ int main() {
     BigInt zero;
     std::cout << zero << '\n';
 
-    auto large1 = BigInt("32145139785786768905325213526678570126526358124");
+    auto large1 = BigInt("123567101113141517192122232629303133343537383941424346475153");
     std::cout << large1 << '\n';
 
     std::cout << BigInt("0xdeadbeef", 0).to_string(16) << '\n';
     std::cout << BigInt("deadbeef", 16).to_string(16) << '\n';
 
-    auto large2 = BigInt("1BDI5DC5DC3CBHF46H5606H20I3G", 19) << '\n';
+    auto large2 = BigInt("1BDI5DC5DC3CBHF46H5606H20I3G", 19);
+    std::cout << large2 << '\n';
 
-    std::cout << large1 + large2 << '\n';
+    std::cout << large1 / large2 << '\n';
     std::cout << BigInt(std::numeric_limits<int>::min()) - BigInt("-1432042149235532516768443674763576382904") << '\n';
 
+    auto large3 = (BigInt(1) << 128) - 1;
+    std::cout << large3 << '\n';
+
+    std::cout << ((BigInt(1) << 64) - 1 << 64 & large3).to_string(2) << '\n';
+    
     return 0;
 }
 ```
