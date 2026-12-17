@@ -1,2 +1,10 @@
 # BigInt
-This library is an implementation of arbitrary size integers. Values are represented in base 2^32 and all operators for integers are overloaded for the BigInt class.
+This library is an implementation of arbitrary size integers. Values are represented in base 2^32 and all operators for integers are overloaded for the BigInt class. The class also supports conversion to and from strings for the bases 2 to 36.
+
+# Constructors
+| Signature | Description |
+| :--- | :--- |
+| BigInt() | Default constructor |
+| template<std::integral Integer> BigInt(Integer value) | Constructs a BigInt from an integer value |
+| template<std::floating_point Float> explicit BigInt(Float value) | Constructs a BigInt from a floating point number |
+| explicit BigInt(std::string_view string, int base = 10) | Constructs a BigInt from a string like type, supports bases 2 to 36 |
