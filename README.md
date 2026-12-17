@@ -21,6 +21,9 @@ int main() {
     auto large_value = BigInt("32145139785786768905325213526678570126526358124");
     std::cout << large_value << '\n';
 
+    std::cout << BigInt("0xdeadbeef", 0) << '\n';
+    std::cout << BigInt("deadbeef", 16) << '\n';
+
     return 0;
 }
 ```
