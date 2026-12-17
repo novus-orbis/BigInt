@@ -13,6 +13,7 @@ This library is an implementation of arbitrary size integers. Values are represe
 ```cpp
 #include <bigint.hpp>
 #include <iostream>
+#include <limits>
 
 int main() {
     BigInt zero;
@@ -25,6 +26,9 @@ int main() {
     std::cout << BigInt("deadbeef", 16).to_string(16) << '\n';
 
     auto large2 = BigInt("1BDI5DC5DC3CBHF46H5606H20I3G", 19) << '\n';
+
+    std::cout << large1 + large2 << '\n';
+    std::cout << BigInt(std::numeric_limits<int>::min()) - BigInt("-1432042149235532516768443674763576382904") << '\n';
 
     return 0;
 }
