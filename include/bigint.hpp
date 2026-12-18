@@ -42,6 +42,8 @@ private:
     static constexpr inline int limb_bits = std::numeric_limits<Limb>::digits;
     static constexpr inline WLimb limb_base = static_cast<WLimb>(1) << limb_bits;
 
+    // these values represent the largest powers of the bases 2 to 36 that are less than BigInt's base
+    // note that power of 2 bases have zeros since this array is not used for them
     static constexpr inline Limb max_power_of_base[] = {
         0,          0,          0,          3486784401, 0,          1220703125, 2176782336,
         1977326743, 0,          3486784401, 1000000000, 2357947691, 429981696,  815730721,
@@ -51,6 +53,9 @@ private:
         1838265625, 2176782336
     };
 
+    // these values are the largest exponent that the bases 2 to 36 can be raised that result
+    // in values less than BigInt's base (i.e. pow(15, max_digits_of_base[15]) = max_power_of_base[15])
+    // the array also represents the most digits of a base from 2 to 36 that can fit in a BigInt limb
     static constexpr inline std::int8_t max_digits_of_base[] = {
         0, 0, 32, 20, 16, 13, 12, 11, 10, 10, 9, 9, 8, 8, 8, 8, 8, 7, 7,
         7, 7, 7,  7,  7,  6,  6,  6,  6,  6,  6, 6, 6, 6, 6, 6, 6, 6
@@ -62,6 +67,10 @@ public:
     template<std::integral Integer>
     BigInt(Integer value) {
         if constexpr (std::is_signed_v<Integer>) {
+            // multiplying by the sign should always get rid of any negatives
+            // this handles the case of min signed integer values too because
+            // casting them to the max unsigned integer and multiplying by
+            // negative one should properly perform two's complement and prevent overflow
             sign = (value > 0) - (value < 0);
             parse_integer_magnitude(sign * static_cast<std::uintmax_t>(value));
         } else {
