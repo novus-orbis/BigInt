@@ -42,8 +42,10 @@ private:
     static constexpr inline int limb_bits = std::numeric_limits<Limb>::digits;
     static constexpr inline WLimb limb_base = static_cast<WLimb>(1) << limb_bits;
 
-    // these values represent the largest powers of the bases 2 to 36 that are less than BigInt's base
-    // note that power of 2 bases have zeros since this array is not used for them
+
+    // This is a lookup table where each index corresponds to the bases 2 to 36 (index 0 and 1 are unused).
+    // The value at each index is the largest power of the given that is less than the BigInt base.
+    // Bases that are powers of 2 have 0 values because they are unused.
     static constexpr inline Limb max_power_of_base[] = {
         0,          0,          0,          3486784401, 0,          1220703125, 2176782336,
         1977326743, 0,          3486784401, 1000000000, 2357947691, 429981696,  815730721,
@@ -53,9 +55,8 @@ private:
         1838265625, 2176782336
     };
 
-    // these values are the largest exponent that the bases 2 to 36 can be raised that result
-    // in values less than BigInt's base (i.e. pow(15, max_digits_of_base[15]) = max_power_of_base[15])
-    // the array also represents the most digits of a base from 2 to 36 that can fit in a BigInt limb
+    // Since max_power_of_base[b] = b^max_digits_of_base[b], the values of this lookup table represent
+    // the highest number of digits in a given base that can fit inside a BigInt limb.
     static constexpr inline std::int8_t max_digits_of_base[] = {
         0, 0, 32, 20, 16, 13, 12, 11, 10, 10, 9, 9, 8, 8, 8, 8, 8, 7, 7,
         7, 7, 7,  7,  7,  6,  6,  6,  6,  6,  6, 6, 6, 6, 6, 6, 6, 6
@@ -67,10 +68,9 @@ public:
     template<std::integral Integer>
     BigInt(Integer value) {
         if constexpr (std::is_signed_v<Integer>) {
-            // multiplying by the sign should always get rid of any negatives
-            // this handles the case of min signed integer values too because
-            // casting them to the max unsigned integer and multiplying by
-            // negative one should properly perform two's complement and prevent overflow
+            // Gets the magnitude of negatives by multiplying by their sign (-1).
+            // This handles the edge case of min signed integer values by first casting
+            // to the max width unsigned integer before performing the multiplication.
             sign = (value > 0) - (value < 0);
             parse_integer_magnitude(sign * static_cast<std::uintmax_t>(value));
         } else {
@@ -95,14 +95,24 @@ public:
             throw std::invalid_argument(std::format("invalid floating point input: {}", value));
         }
 
+        // A binary floating point number can be reconstructed from: normalized_mantissa * 2^exponent.
         int exponent;
         Float normalized_mantissa = std::frexp(value, &exponent);
 
         constexpr int mantissa_bits = std::numeric_limits<Float>::digits;
 
         if (exponent <= std::numeric_limits<std::uintmax_t>::digits) [[likely]] {
+            // If the exponent is less than or equal to the number of bits in a uintmax_t,
+            // that means the truncated floating point value can be interpreted as a magnitude.
             parse_integer_magnitude(value);
         } else if constexpr (mantissa_bits <= std::numeric_limits<std::uintmax_t>::digits) {
+            // A larger exponent means that the truncated floating point value is too large
+            // to fit inside a uintmax_t.
+            // The BigInt must be constructed by evaluating normalized_mantissa * 2^exponent.
+            // This is done by treating the truncated floating point value as an integer
+            // magnitude and bit shifting it to the left by the exponent, since a left shift
+            // by n bits is equal to multiplying by 2^n.
+
             limbs.reserve((exponent + limb_bits - 1) / limb_bits);
 
             int remaining_exponent = exponent - mantissa_bits;
@@ -111,6 +121,8 @@ public:
 
             limbs.resize(limbs_to_shift);
 
+            // Do normalized_mantissa * 2^mantissa_bits to reduce the
+            // number of bits that need to be shifted.
             std::uintmax_t scaled_mantissa = std::scalbn(normalized_mantissa, mantissa_bits);
             Limb carry = 0;
             while (scaled_mantissa != 0) {
@@ -123,8 +135,13 @@ public:
                 limbs.push_back(carry);
             }
         } else {
+            // Highly unlikely fall back case where the size of the floating point mantissa exceeds the
+            // the max available bits of any standard integer type.
             limbs.resize((exponent + limb_bits - 1) / limb_bits);
 
+            // The algoritm basically repeatedly scales normalized_mantissa by 2^limb_bits to
+            // bring out every 32 bits of fraction as whole digits and then extracts those 32 bits
+            // to insert them as limbs.
             int leading_bits = exponent % limb_bits;
             Float integer_part;
             normalized_mantissa = std::modf(std::scalbn(normalized_mantissa, (leading_bits == 0) ? limb_bits : leading_bits), &integer_part);
@@ -224,6 +241,8 @@ public:
         return *this;
     }
 
+    BigInt& operator<<=(const BigInt& other);
+    BigInt& operator>>=(const BigInt& other);
     BigInt& operator&=(const BigInt& other);
     BigInt& operator^=(const BigInt& other);
     BigInt& operator|=(const BigInt& other);

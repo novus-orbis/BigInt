@@ -306,6 +306,14 @@ BigInt& BigInt::operator%=(const BigInt& other) {
     return *this;
 }
 
+BigInt& BigInt::operator<<=(const BigInt& other) {
+    return *this <<= static_cast<std::uintmax_t>(other);
+}
+
+BigInt& BigInt::operator>>=(const BigInt& other) {
+    return *this >>= static_cast<std::uintmax_t>(other);
+}
+
 BigInt& BigInt::operator&=(const BigInt& other) {
     std::size_t a_size = limbs.size();
     std::size_t b_size = other.limbs.size();
@@ -667,6 +675,10 @@ bool BigInt::parse_power_of_2_base_string(std::string_view string, unsigned base
     WLimb accumulation = 0;
     int accumulated_bits = 0;
 
+    // This loop builds the BigInt by starting at the least significant digit
+    // in the string and reading each digit value as raw bits.
+    // Starting at the least significant limb, it packs the string digits
+    // into BigInt imbs and across them as appropriate.
     while (it != string.rend() && (current_digit = digit_value[*it]) < base) {
         accumulation |= current_digit << accumulated_bits;
         accumulated_bits += base_bits;
@@ -700,6 +712,9 @@ bool BigInt::parse_non_power_of_2_base_string(std::string_view string, unsigned 
 
     auto digit_group_end = it + ((leading_digits == 0) ? limb_digits : leading_digits);
 
+    // This loop is an implementation of the classic string to integer algorithm.
+    // It accumulates a group of digits into one single number before accumulating
+    // the BigInt magnitude itself.
     int current_digit;
     WLimb accumulation = 0;
     while (it != string.end() && (current_digit = digit_value[*it]) < base) {
