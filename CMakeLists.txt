@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.15)
-project(BigInt VERSION 1.0.0 LANGUAGES CXX)
+project(BigInt LANGUAGES CXX)
 
 add_library(BigInt
     src/bigint.cpp
@@ -20,11 +20,7 @@ target_include_directories(BigInt
 include(CTest)
 
 if (BUILD_TESTING)
-    add_executable(BigIntTests
-        tests/tests.cpp
-    )
-
-    target_link_libraries(BigIntTests PRIVATE BigInt)
-
-    add_test(NAME BigIntTests COMMAND BigIntTests)
+    add_executable(big_int_tests tests/tests.cpp)
+    target_link_libraries(big_int_tests PRIVATE BigInt)
+    add_test(NAME BigIntTests COMMAND big_int_tests)
 endif()
